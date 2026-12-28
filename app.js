@@ -311,19 +311,28 @@ addEventListener('resize', lock);
 
 // ---------- เปลี่ยนหน้า ----------
 const kind = r => !r.c ? 'home' : r.m ? 'play' : 'course';
-function route(first) {
+function goal() {
   const h = /^#([a-z0-9]+)(?:-(\d+)-(quiz|cards|calc|slides))?$/.exec(location.hash), c = h && find(COURSES, h[1]), ch = h && h[2] ? +h[2] : 0;
-  const next = !c ? {c: null, ch: 0, m: ''} : h[3] && (ch === 0 || c.ch[ch]) && count[h[3]](c, ch) ? {c: c.id, ch, m: h[3]} : {c: c.id, ch: 0, m: ''};
-  const moved = first === true || next.c !== R.c || kind(next) !== kind(R);
-  const draw = () => {
-    if (view.full) closeFull();
-    if (view.dock && (moved || next.m === 'slides' || innerWidth < 1000)) { back = null; closeDock(); }
-    R = next; undo = drill = null; if (R.m !== 'slides') view.tab = null;
-    if (!moved) { if (R.m) { panel(); $('#m-' + R.m)?.focus({preventScroll: true}); top0(); } }
-    else { ({home, course, play: page})[kind(R)](); scrollTo(0, 0); }
-    document.title = (R.c ? `${C().code} ${R.m ? chName(C(), R.ch) : C().th}` : 'แบบฝึกทบทวน') + (R.c ? ' | แบบฝึกทบทวน' : '');
-  };
-  if (moved && first !== true && document.startViewTransition && !document.hidden && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(draw); else draw();
+  return !c ? {c: null, ch: 0, m: ''} : h[3] && (ch === 0 || c.ch[ch]) && count[h[3]](c, ch) ? {c: c.id, ch, m: h[3]} : {c: c.id, ch: 0, m: ''};
+}
+const moves = (next, first) => first === true || next.c !== R.c || kind(next) !== kind(R);
+let turning = false;
+// อ่านลิงก์ใหม่ตอนวาดเสมอ กดเร็วแค่ไหนหน้าก็ตรงกับลิงก์ล่าสุด
+function draw(first) {
+  const next = goal(), moved = moves(next, first); turning = false;
+  if (view.full) closeFull();
+  if (view.dock && (moved || next.m === 'slides' || innerWidth < 1000)) { back = null; closeDock(); }
+  R = next; undo = drill = null; if (R.m !== 'slides') view.tab = null;
+  if (!moved) { if (R.m) { panel(); $('#m-' + R.m)?.focus({preventScroll: true}); top0(); } }
+  else { ({home, course, play: page})[kind(R)](); scrollTo(0, 0); }
+  document.title = (R.c ? `${C().code} ${R.m ? chName(C(), R.ch) : C().th}` : 'แบบฝึกทบทวน') + (R.c ? ' | แบบฝึกทบทวน' : '');
+}
+function route(first) {
+  if (turning) return;
+  if (first === true || !moves(goal()) || !document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return draw(first);
+  turning = true; const v = document.startViewTransition(() => draw());
+  v.ready.catch(() => {}); v.finished.catch(() => {});
+  setTimeout(() => { if (turning) v.skipTransition(); }, 250);
 }
 document.addEventListener('click', e => { for (const d of $$('details.sw[open]')) if (!d.contains(e.target) || e.target.closest('a')) d.open = false; });
 
