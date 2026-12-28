@@ -128,7 +128,7 @@ const doneIn = c => chs(c).filter(k => my(c.id).best[k] != null).length;
 const ticks = c => `<i class="tick" aria-hidden="true">${chs(c).map(k => `<u${my(c.id).best[k] != null ? ' class="on"' : ''}></u>`).join('')}</i>`;
 // ปรับความสูงของแต่ละส่วนให้ลงตัวกับเส้นบรรทัดของสมุด
 const LINE = 32;
-function snap() { for (const e of $$('.bt>*,.ch,#panel>*')) { e.style.marginBottom = ''; const x = e.getBoundingClientRect().height % LINE; if (x > .5 && x < LINE - .5) e.style.marginBottom = LINE - x + 'px'; } }
+function snap() { for (const e of $$('.bt>*,.ch,.play #panel>*')) { e.style.marginBottom = ''; const x = e.getBoundingClientRect().height % LINE; if (x > .5 && x < LINE - .5) e.style.marginBottom = LINE - x + 'px'; } }
 // โพสต์อิตบอกว่าควรทำอะไรต่อ
 function note(c) {
   if (!ready(c)) return '';
@@ -145,9 +145,14 @@ const DOODLE = `<svg class="doodle" viewBox="0 0 300 196" aria-hidden="true"><pa
 // ---------- หน้าเข้าเว็บ ----------
 const GG = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 function gate(msg = '') {
-  $('#app').innerHTML = `<div class="gate"><div class="cover" aria-hidden="true"><div class="tag"><b>สมุดทบทวน</b><p>ชื่อ<i></i></p><p>วิชา<i></i></p></div></div><main id="panel" tabindex="-1"><h1>เขียนชื่อบนสมุด<br>แล้วเริ่มทบทวน</h1><p class="lead">ควิซพร้อมเฉลย บัตรคำ เครื่องคำนวณ และสไลด์สรุปของทุกวิชา อยู่ในสมุดเล่มเดียว</p>
+  const deck = 'cp422013-1', pin = (n, h) => `<div class="pin s${n}">${h}</div>`, pen = (n, w, h, d) => `<svg class="scrawl n${n}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${d}</svg>`;
+  $('#app').innerHTML = `<div class="gate"><div class="pins" aria-hidden="true">${SLIDES[deck] ? pin(1, `<img src="slides/${deck}/01.webp" alt="">`) : ''}${pin(2, '<b>DMA</b><p>อุปกรณ์ขนข้อมูลเข้าออก RAM เอง CPU ไม่ต้องคัดลอก</p>')}
+  ${pen(1, 120, 60, '<path d="M6 44C24 10 36 10 42 30s14 20 22 0 18-22 24-4 12 18 26 2" stroke="#f58a5f"/>')}${pen(2, 64, 64, '<path d="M32 6l7 17 19 2-14 13 4 19-16-10-16 10 4-19L6 25l19-2z" fill="#ffd95e"/>')}</div>
+  <main id="panel" tabindex="-1"><p class="logo">แบบฝึกทบทวน</p><h1>วันนี้<mark>ทบทวน</mark><br>บทไหนดี</h1><p class="lead">ควิซพร้อมเฉลย บัตรคำ เครื่องคำนวณ <span>และสไลด์สรุปของทุกวิชา</span></p>
   <button class="gg" data-do="login">${GG}<span>ลงชื่อเข้าใช้ด้วย Google</span></button><p class="err" id="told" role="status">${msg}</p><button class="quiet" data-do="guest">ลองใช้ก่อนโดยไม่ล็อกอิน</button>
-  <p class="fine">บัญชีใช้เก็บความคืบหน้าของคุณ เปิดเครื่องไหนก็ทำต่อได้ เราเก็บชื่อ อีเมล และผลการฝึก คุณลบทั้งหมดได้เองในเมนูบัญชี</p></main></div>`;
+  <p class="fine">เราเก็บชื่อ อีเมล และผลการฝึก <span>เพื่อให้เปิดเครื่องไหนก็ทำต่อได้</span> <span>ลบทั้งหมดได้เองในเมนูบัญชี</span></p></main>
+  <div class="pins" aria-hidden="true">${pin(3, '<b>SINR ต่างจาก SNR ตรงไหน</b><p><i>ก</i><span>มีค่ามากกว่า SNR เสมอ</span></p><p class="r"><i>ข</i><span>คิดคลื่นรบกวนด้วย</span></p><p><i>ค</i><span>ใช้กับย่าน 5 GHz เท่านั้น</span></p>')}${pin(4, '<b>ทำควิซแล้ว 3 บท</b><span class="tick"><u class="on"></u><u class="on"></u><u class="on"></u><u></u><u></u></span>')}
+  ${pen(3, 92, 72, '<path d="M6 60C10 26 40 10 80 14M66 4l16 10-12 14" stroke="#4d7cf3"/>')}${pen(4, 150, 54, '<path d="M14 16h100v22H14zM114 16l28 11-28 11zM30 16v22" fill="#ffd95e" transform="rotate(-10 75 27)"/>')}</div></div>`;
 }
 
 // ---------- หน้าแรก ----------
