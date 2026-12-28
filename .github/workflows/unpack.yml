@@ -1,0 +1,24 @@
+# อัปโหลดไฟล์ .zip ไว้หน้าแรกของ repo แล้วระบบจะแตกไฟล์ลงที่เดิมและลบ .zip ให้
+name: unpack
+on:
+  push:
+    branches: [main]
+    paths: ['*.zip', '.github/workflows/unpack.yml']
+permissions:
+  contents: write
+concurrency: unpack
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          shopt -s nullglob
+          files=(*.zip)
+          if [ ${#files[@]} -eq 0 ]; then echo "no zip"; exit 0; fi
+          for f in "${files[@]}"; do unzip -o -q "$f" -x '.github/*' '.git/*'; rm "$f"; done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "Unpack site files"
+          git push
